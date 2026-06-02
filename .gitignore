@@ -1,0 +1,13 @@
+# build output
+AS209131
+*.exe
+
+# env / secrets
+.env
+.env.*
+
+# editor
+.vscode/
+.idea/
+*.swp
+.DS_Store

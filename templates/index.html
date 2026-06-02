@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AS209131 — Lorenzo Karel / Nerdpitch</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #111;
+  background: #fff;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+header {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+header h1 {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+
+header p {
+  color: #666;
+  font-size: 0.95rem;
+  margin-top: 0.1rem;
+}
+
+main > section {
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+/* bordered data block used for overview table, whois, prefix lists, neighbour table */
+.block {
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+/* overview key/value table */
+.block table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.block table td {
+  padding: 0.3rem 0.75rem;
+  vertical-align: top;
+}
+
+.block table td:first-child {
+  color: #666;
+  white-space: nowrap;
+  width: 140px;
+}
+
+.block table tr + tr td {
+  border-top: 1px solid #f0f0f0;
+}
+
+/* whois pre block */
+.block pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* prefix columns */
+.prefix-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.prefix-cols .block + .block {
+  border-left: none;
+}
+
+@media (max-width: 520px) {
+  .prefix-cols { grid-template-columns: 1fr; }
+  .prefix-cols .block + .block { border-left: 1px solid #ddd; border-top: none; }
+}
+
+.prefix-cols .block {
+  padding: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.prefix-cols .block h3 {
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #666;
+  margin-bottom: 0.35rem;
+}
+
+.prefix-cols .block ul {
+  list-style: none;
+}
+
+/* neighbour table */
+.block.neighbour-table {
+  overflow-x: auto;
+}
+
+.block.neighbour-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.block.neighbour-table table th {
+  text-align: left;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid #ddd;
+  font-size: 0.8rem;
+  color: #666;
+  font-weight: normal;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.block.neighbour-table table td {
+  padding: 0.3rem 0.75rem;
+  border-top: 1px solid #f0f0f0;
+  vertical-align: top;
+  width: auto;
+}
+
+.block.neighbour-table table tr:first-child td {
+  border-top: none;
+}
+
+/* source attribution line */
+.source {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 0.4rem;
+}
+
+/* external links */
+#links ul {
+  list-style: none;
+  font-size: 15px;
+  line-height: 2;
+}
+
+/* error notice */
+.unavailable {
+  font-size: 13px;
+  color: #666;
+  font-style: italic;
+}
+
+a { color: #0645ad; }
+a:visited { color: #0b0080; }
+
+footer {
+  border-top: 1px solid #ddd;
+  padding-top: 0.75rem;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AS209131</h1>
+  <p>Lorenzo Karel trading as Nerdpitch</p>
+</header>
+
+<main>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    {{if .Overview.Data}}
+    <div class="block">
+      <table>
+        <tr><td>ASN</td><td>AS209131</td></tr>
+        <tr><td>Holder</td><td>{{.Overview.Data.Holder}}</td></tr>
+        <tr><td>RIR</td><td>RIPE NCC</td></tr>
+        <tr><td>Country</td><td>NL</td></tr>
+        <tr><td>Announced</td><td>{{if .Overview.Data.Announced}}yes{{else}}no{{end}}</td></tr>
+        <tr><td>NOC</td><td><a href="mailto:noc@as209131.net">noc@as209131.net</a></td></tr>
+        <tr><td>Abuse</td><td><a href="mailto:abuse@as209131.net">abuse@as209131.net</a></td></tr>
+      </table>
+    </div>
+    <p class="source">Source: RIPEstat &mdash; {{.Overview.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    {{else}}
+    <p class="unavailable">Overview data unavailable.</p>
+    {{end}}
+  </section>
+
+  <section id="whois">
+    <h2>Whois</h2>
+    {{if .Whois.Data}}
+    <div class="block">
+      <pre>{{range .Whois.Data.Records}}{{range .}}{{.Key}}:	{{.Value}}
+{{end}}
+{{end}}</pre>
+    </div>
+    <p class="source">Source: RIPE NCC &mdash; {{.Whois.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    {{else}}
+    <p class="unavailable">Whois data unavailable.</p>
+    {{end}}
+  </section>
+
+  <section id="prefixes">
+    <h2>Announced Prefixes</h2>
+    {{if .Prefixes.Data}}
+    <div class="prefix-cols">
+      <div class="block">
+        <h3>IPv4</h3>
+        {{if .Prefixes.Data.IPv4}}
+        <ul>{{range .Prefixes.Data.IPv4}}<li>{{.Prefix}}</li>{{end}}</ul>
+        {{else}}<span>none observed</span>{{end}}
+      </div>
+      <div class="block">
+        <h3>IPv6</h3>
+        {{if .Prefixes.Data.IPv6}}
+        <ul>{{range .Prefixes.Data.IPv6}}<li>{{.Prefix}}</li>{{end}}</ul>
+        {{else}}<span>none observed</span>{{end}}
+      </div>
+    </div>
+    <p class="source">Source: RIPEstat &mdash; {{.Prefixes.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    {{else}}
+    <p class="unavailable">Prefix data unavailable.</p>
+    {{end}}
+  </section>
+
+  <section id="peers">
+    <h2>Peers &amp; Upstreams</h2>
+    {{if .Neighbours.Data}}
+    {{if .Neighbours.Data.Neighbours}}
+    <div class="block neighbour-table">
+      <table>
+        <thead>
+          <tr>
+            <th>ASN</th>
+            <th>Holder</th>
+            <th>Relationship</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Neighbours.Data.Neighbours}}
+          <tr>
+            <td><a href="https://bgp.tools/as/{{.ASN}}" rel="noopener">AS{{.ASN}}</a></td>
+            <td>{{.Label}}</td>
+            <td>{{.Type}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <p class="unavailable">No neighbours observed.</p>
+    {{end}}
+    <p class="source">Source: RIPEstat &mdash; {{.Neighbours.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    {{else}}
+    <p class="unavailable">Neighbour data unavailable.</p>
+    {{end}}
+  </section>
+
+  <section id="links">
+    <h2>External Links</h2>
+    <ul>
+      <li><a href="https://bgp.tools/as/209131" rel="noopener">bgp.tools &mdash; AS209131</a></li>
+      <li><a href="https://stat.ripe.net/AS209131" rel="noopener">RIPEstat &mdash; AS209131</a></li>
+      <li><a href="https://www.peeringdb.com/asn/209131" rel="noopener">PeeringDB &mdash; AS209131</a></li>
+      <li><a href="https://apps.db.ripe.net/db-web-ui/lookup?source=RIPE&amp;type=aut-num&amp;key=AS209131" rel="noopener">RIPE Database &mdash; aut-num AS209131</a></li>
+      <li><a href="https://irrexplorer.nlnog.net/search/AS209131" rel="noopener">IRR Explorer &mdash; AS209131</a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <a href="mailto:noc@as209131.net">noc@as209131.net</a> &mdash; page rendered {{.Now.Format "2006-01-02 15:04 UTC"}}
+</footer>
+
+</body>
+</html>
