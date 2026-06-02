@@ -3,6 +3,7 @@ BRAND.md
 
 # build output
 AS209131
+as209131
 *.exe
 
 # env / secrets
