@@ -202,16 +202,18 @@ footer {
     {{if .Overview.Data}}
     <div class="block">
       <table>
-        <tr><td>ASN</td><td>AS209131</td></tr>
+        <tr><td>ASN</td><td>{{.Overview.Data.ASN}}</td></tr>
+        {{if .Overview.Data.ASName}}<tr><td>AS-Name</td><td>{{.Overview.Data.ASName}}</td></tr>{{end}}
         <tr><td>Holder</td><td>{{.Overview.Data.Holder}}</td></tr>
-        <tr><td>RIR</td><td>RIPE NCC</td></tr>
-        <tr><td>Country</td><td>NL</td></tr>
+        {{if .Overview.Data.RIR}}<tr><td>RIR</td><td>{{.Overview.Data.RIR}}</td></tr>{{end}}
+        {{if .Overview.Data.Country}}<tr><td>Country</td><td>{{.Overview.Data.Country}}</td></tr>{{end}}
+        {{if .Overview.Data.Created}}<tr><td>Registered</td><td>{{.Overview.Data.Created}}</td></tr>{{end}}
         <tr><td>Announced</td><td>{{if .Overview.Data.Announced}}yes{{else}}no{{end}}</td></tr>
-        <tr><td>NOC</td><td><a href="mailto:noc@as209131.net">noc@as209131.net</a></td></tr>
-        <tr><td>Abuse</td><td><a href="mailto:abuse@as209131.net">abuse@as209131.net</a></td></tr>
+        {{if .Overview.Data.NOC}}<tr><td>NOC</td><td><a href="mailto:{{.Overview.Data.NOC}}">{{.Overview.Data.NOC}}</a></td></tr>{{end}}
+        {{if .Overview.Data.Abuse}}<tr><td>Abuse</td><td><a href="mailto:{{.Overview.Data.Abuse}}">{{.Overview.Data.Abuse}}</a></td></tr>{{end}}
       </table>
     </div>
-    <p class="source">Source: RIPEstat &mdash; {{.Overview.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    <p class="source">Source: RIPEstat</p>
     {{else}}
     <p class="unavailable">Overview data unavailable.</p>
     {{end}}
@@ -225,7 +227,7 @@ footer {
 {{end}}
 {{end}}</pre>
     </div>
-    <p class="source">Source: RIPE NCC &mdash; {{.Whois.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    <p class="source">Source: RIPE NCC</p>
     {{else}}
     <p class="unavailable">Whois data unavailable.</p>
     {{end}}
@@ -248,7 +250,7 @@ footer {
         {{else}}<span>none observed</span>{{end}}
       </div>
     </div>
-    <p class="source">Source: RIPEstat &mdash; {{.Prefixes.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    <p class="source">Source: RIPEstat</p>
     {{else}}
     <p class="unavailable">Prefix data unavailable.</p>
     {{end}}
@@ -281,7 +283,7 @@ footer {
     {{else}}
     <p class="unavailable">No neighbours observed.</p>
     {{end}}
-    <p class="source">Source: RIPEstat &mdash; {{.Neighbours.FetchedAt.Format "2006-01-02 15:04 UTC"}}</p>
+    <p class="source">Source: RIPEstat</p>
     {{else}}
     <p class="unavailable">Neighbour data unavailable.</p>
     {{end}}
@@ -289,19 +291,23 @@ footer {
 
   <section id="links">
     <h2>External Links</h2>
+    {{if .Overview.Data}}
     <ul>
-      <li><a href="https://bgp.tools/as/209131" rel="noopener">bgp.tools &mdash; AS209131</a></li>
-      <li><a href="https://stat.ripe.net/AS209131" rel="noopener">RIPEstat &mdash; AS209131</a></li>
-      <li><a href="https://www.peeringdb.com/asn/209131" rel="noopener">PeeringDB &mdash; AS209131</a></li>
-      <li><a href="https://apps.db.ripe.net/db-web-ui/lookup?source=RIPE&amp;type=aut-num&amp;key=AS209131" rel="noopener">RIPE Database &mdash; aut-num AS209131</a></li>
-      <li><a href="https://irrexplorer.nlnog.net/search/AS209131" rel="noopener">IRR Explorer &mdash; AS209131</a></li>
+      <li><a href="https://bgp.tools/as/{{.Overview.Data.ASNNum}}" rel="noopener">bgp.tools &mdash; {{.Overview.Data.ASN}}</a></li>
+      <li><a href="https://stat.ripe.net/{{.Overview.Data.ASN}}" rel="noopener">RIPEstat &mdash; {{.Overview.Data.ASN}}</a></li>
+      <li><a href="https://www.peeringdb.com/asn/{{.Overview.Data.ASNNum}}" rel="noopener">PeeringDB &mdash; {{.Overview.Data.ASN}}</a></li>
+      <li><a href="https://apps.db.ripe.net/db-web-ui/lookup?source=RIPE&amp;type=aut-num&amp;key={{.Overview.Data.ASN}}" rel="noopener">RIPE Database &mdash; aut-num {{.Overview.Data.ASN}}</a></li>
+      <li><a href="https://irrexplorer.nlnog.net/search/{{.Overview.Data.ASN}}" rel="noopener">IRR Explorer &mdash; {{.Overview.Data.ASN}}</a></li>
     </ul>
+    {{else}}
+    <p class="unavailable">Links unavailable.</p>
+    {{end}}
   </section>
 
 </main>
 
 <footer>
-  <a href="mailto:noc@as209131.net">noc@as209131.net</a> &mdash; page rendered {{.Now.Format "2006-01-02 15:04 UTC"}}
+  {{if .Overview.Data.NOC}}<a href="mailto:{{.Overview.Data.NOC}}">{{.Overview.Data.NOC}}</a>{{end}} &mdash; page rendered {{.Now.Format "2006-01-02 15:04 UTC"}}
 </footer>
 
 </body>

@@ -2,11 +2,18 @@ package models
 
 import "time"
 
-// Overview holds the high-level facts about the AS.
+// Overview holds the high-level facts about the AS, all sourced from the API.
 type Overview struct {
-	ASN       string
+	ASN       string // e.g. "AS209131"
+	ASNNum    string // numeric only, e.g. "209131"
+	ASName    string
 	Holder    string
+	Country   string
+	RIR       string
+	Created   string
 	Announced bool
+	NOC       string
+	Abuse     string
 }
 
 // WhoisRecord is a single key/value line from a whois response.

@@ -32,7 +32,7 @@ func New(asn string, c *cache.Cache, userAgent string) *Client {
 	}
 }
 
-// Overview returns high-level AS facts.
+// Overview returns high-level AS facts, enriched with fields extracted from whois.
 func (c *Client) Overview() (models.Block[*models.Overview], error) {
 	return fetchCached(c, "overview", func() (*models.Overview, error) {
 		var resp struct {
@@ -45,38 +45,38 @@ func (c *Client) Overview() (models.Block[*models.Overview], error) {
 		if err := c.get("/as-overview/data.json?resource="+c.asn, &resp); err != nil {
 			return nil, err
 		}
-		return &models.Overview{
+
+		out := &models.Overview{
 			ASN:       resp.Data.Resource,
+			ASNNum:    strings.TrimPrefix(resp.Data.Resource, "AS"),
 			Holder:    resp.Data.Holder,
 			Announced: resp.Data.Announced,
-		}, nil
+		}
+
+		// enrich with fields only available in the whois object
+		whois, _, err := c.fetchWhoisRecords()
+		if err == nil && whois != nil {
+			out.ASName  = whoisField(whois.Records, "as-name")
+			out.Country = whoisField(whois.Records, "country")
+			out.RIR     = rirName(whoisField(whois.Records, "source"))
+			out.Created = whoisField(whois.Records, "created")
+			out.NOC     = whoisField(whois.Records, "e-mail")
+			out.Abuse   = whoisField(whois.Records, "abuse-mailbox")
+		}
+
+		return out, nil
 	})
 }
 
-// Whois returns raw whois records for the AS.
+// Whois returns the raw whois records for display.
+// It reuses the shared whois fetch so no extra HTTP call is made when
+// Overview() has already populated the cache.
 func (c *Client) Whois() (models.Block[*models.WhoisData], error) {
-	return fetchCached(c, "whois", func() (*models.WhoisData, error) {
-		var resp struct {
-			Data struct {
-				Records [][]struct {
-					Key   string `json:"key"`
-					Value string `json:"value"`
-				} `json:"records"`
-			} `json:"data"`
-		}
-		if err := c.get("/whois/data.json?resource="+c.asn, &resp); err != nil {
-			return nil, err
-		}
-		out := &models.WhoisData{}
-		for _, block := range resp.Data.Records {
-			var records []models.WhoisRecord
-			for _, r := range block {
-				records = append(records, models.WhoisRecord{Key: r.Key, Value: r.Value})
-			}
-			out.Records = append(out.Records, records)
-		}
-		return out, nil
-	})
+	data, at, err := c.fetchWhoisRecords()
+	if err != nil {
+		return models.Block[*models.WhoisData]{}, err
+	}
+	return models.Block[*models.WhoisData]{Data: data, FetchedAt: at}, nil
 }
 
 // Prefixes returns announced IPv4 and IPv6 prefixes.
@@ -131,6 +131,41 @@ func (c *Client) Neighbours() (models.Block[*models.NeighbourData], error) {
 	})
 }
 
+// fetchWhoisRecords is the single source of truth for whois data.
+// It manages the "whois" cache slot and is shared by Overview() and Whois().
+func (c *Client) fetchWhoisRecords() (*models.WhoisData, time.Time, error) {
+	if v, at, ok := c.cache.Get("whois"); ok {
+		return v.(*models.WhoisData), at, nil
+	}
+
+	var resp struct {
+		Data struct {
+			Records [][]struct {
+				Key   string `json:"key"`
+				Value string `json:"value"`
+			} `json:"records"`
+		} `json:"data"`
+	}
+	if err := c.get("/whois/data.json?resource="+c.asn, &resp); err != nil {
+		if v, at, ok := c.cache.GetStale("whois"); ok {
+			return v.(*models.WhoisData), at, nil
+		}
+		return nil, time.Time{}, err
+	}
+
+	out := &models.WhoisData{}
+	for _, block := range resp.Data.Records {
+		var records []models.WhoisRecord
+		for _, r := range block {
+			records = append(records, models.WhoisRecord{Key: r.Key, Value: r.Value})
+		}
+		out.Records = append(out.Records, records)
+	}
+
+	at := c.cache.Set("whois", out)
+	return out, at, nil
+}
+
 // resolveHolder fetches the holder name for a given ASN.
 func (c *Client) resolveHolder(asNum int) string {
 	var resp struct {
@@ -143,6 +178,36 @@ func (c *Client) resolveHolder(asNum int) string {
 		return fmt.Sprintf("AS%d", asNum)
 	}
 	return resp.Data.Holder
+}
+
+// whoisField returns the first value matching key across all whois record blocks.
+func whoisField(records [][]models.WhoisRecord, key string) string {
+	for _, block := range records {
+		for _, r := range block {
+			if strings.EqualFold(r.Key, key) {
+				return strings.TrimSpace(r.Value)
+			}
+		}
+	}
+	return ""
+}
+
+// rirName maps the RIPE database source tag to a human-readable RIR name.
+func rirName(source string) string {
+	switch strings.ToUpper(strings.TrimSpace(source)) {
+	case "RIPE":
+		return "RIPE NCC"
+	case "ARIN":
+		return "ARIN"
+	case "APNIC":
+		return "APNIC"
+	case "LACNIC":
+		return "LACNIC"
+	case "AFRINIC":
+		return "AFRINIC"
+	default:
+		return source
+	}
 }
 
 // get performs an HTTP GET against the RIPEstat API and decodes JSON into dst.
@@ -178,7 +243,6 @@ func fetchCached[T any](c *Client, key string, fn func() (T, error)) (models.Blo
 
 	data, err := fn()
 	if err != nil {
-		// serve stale rather than an error if we have something
 		if v, at, ok := c.cache.GetStale(key); ok {
 			return models.Block[T]{Data: v.(T), FetchedAt: at}, nil
 		}
