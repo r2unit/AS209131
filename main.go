@@ -15,9 +15,10 @@ import (
 )
 
 const (
-	asn       = "AS209131"
-	userAgent = "AS209131.net info page / noc@as209131.net"
-	cacheTTL  = 10 * time.Minute
+	asn          = "AS209131"
+	canonicalHost = "as209131.net"
+	userAgent    = "AS209131.net info page / noc@as209131.net"
+	cacheTTL     = 10 * time.Minute
 )
 
 func main() {
@@ -31,11 +32,25 @@ func main() {
 	r := mux.NewRouter()
 	r.Handle("/", home).Methods(http.MethodGet)
 
+	// port 80 redirects all http:// traffic to the canonical https:// URL
+	go func() {
+		log.Printf("http redirect listener on :80")
+		if err := http.ListenAndServe(":80", http.HandlerFunc(redirectToHTTPS)); err != nil {
+			log.Fatalf("http redirect server error: %v", err)
+		}
+	}()
+
 	addr := listenAddr()
-	log.Printf("listening on %s", addr)
+	log.Printf("app listening on %s", addr)
 	if err := http.ListenAndServe(addr, r); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
+}
+
+// redirectToHTTPS issues a permanent redirect for every incoming http:// request.
+func redirectToHTTPS(w http.ResponseWriter, r *http.Request) {
+	target := "https://" + canonicalHost + r.URL.RequestURI()
+	http.Redirect(w, r, target, http.StatusMovedPermanently)
 }
 
 func listenAddr() string {
