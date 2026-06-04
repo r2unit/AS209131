@@ -1,0 +1,9 @@
+services:
+  as209131:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      CACHE_TTL: "0"
+    restart: unless-stopped

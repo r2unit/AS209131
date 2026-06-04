@@ -29,7 +29,8 @@ type WhoisData struct {
 
 // Prefix represents a single announced prefix.
 type Prefix struct {
-	Prefix string
+	Prefix     string
+	RPKIStatus string // "valid", "invalid", "not-found", or "unknown"
 }
 
 // PrefixData separates announced prefixes by address family.
@@ -49,6 +50,27 @@ type Neighbour struct {
 // NeighbourData holds all observed neighbours for the AS.
 type NeighbourData struct {
 	Neighbours []Neighbour
+}
+
+// DNSRecord is a single DNS record for display.
+type DNSRecord struct {
+	Type  string
+	Value string
+}
+
+// ReverseZone holds the reverse DNS delegation for one announced prefix.
+type ReverseZone struct {
+	Prefix string
+	Zone   string   // e.g. "0.168.192.in-addr.arpa"
+	NS     []string // authoritative nameservers for the zone
+}
+
+// DNSData groups the forward DNS records for the org domain and the
+// reverse DNS delegation for each announced prefix.
+type DNSData struct {
+	Domain  string
+	Records []DNSRecord
+	Reverse []ReverseZone
 }
 
 // Block wraps a fetched data value with the timestamp it was retrieved.

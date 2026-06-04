@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/r2unit/AS209131/pkg/cache"
@@ -79,7 +80,7 @@ func (c *Client) Whois() (models.Block[*models.WhoisData], error) {
 	return models.Block[*models.WhoisData]{Data: data, FetchedAt: at}, nil
 }
 
-// Prefixes returns announced IPv4 and IPv6 prefixes.
+// Prefixes returns announced IPv4 and IPv6 prefixes with RPKI status for each.
 func (c *Client) Prefixes() (models.Block[*models.PrefixData], error) {
 	return fetchCached(c, "prefixes", func() (*models.PrefixData, error) {
 		var resp struct {
@@ -101,8 +102,60 @@ func (c *Client) Prefixes() (models.Block[*models.PrefixData], error) {
 				out.IPv4 = append(out.IPv4, prefix)
 			}
 		}
+
+		c.fillRPKI(out)
 		return out, nil
 	})
+}
+
+// fillRPKI fetches RPKI validation status for every prefix concurrently.
+// A semaphore limits outstanding requests to avoid hammering the API.
+func (c *Client) fillRPKI(out *models.PrefixData) {
+	const maxConcurrent = 10
+	sem := make(chan struct{}, maxConcurrent)
+
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+
+	set := func(slice []models.Prefix, i int, status string) {
+		mu.Lock()
+		slice[i].RPKIStatus = status
+		mu.Unlock()
+	}
+
+	fetch := func(prefix string, slice []models.Prefix, i int) {
+		defer wg.Done()
+		sem <- struct{}{}
+		defer func() { <-sem }()
+		set(slice, i, c.rpkiStatus(prefix))
+	}
+
+	for i := range out.IPv4 {
+		wg.Add(1)
+		go fetch(out.IPv4[i].Prefix, out.IPv4, i)
+	}
+	for i := range out.IPv6 {
+		wg.Add(1)
+		go fetch(out.IPv6[i].Prefix, out.IPv6, i)
+	}
+	wg.Wait()
+}
+
+// rpkiStatus returns the RPKI validation status for a single prefix.
+func (c *Client) rpkiStatus(prefix string) string {
+	var resp struct {
+		Data struct {
+			Status string `json:"status"`
+		} `json:"data"`
+	}
+	path := fmt.Sprintf("/rpki-validation/data.json?resource=%s&prefix=%s", c.asn, prefix)
+	if err := c.get(path, &resp); err != nil {
+		return "unknown"
+	}
+	if resp.Data.Status == "" {
+		return "not-found"
+	}
+	return resp.Data.Status
 }
 
 // Neighbours returns observed ASN peers and upstreams.

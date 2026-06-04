@@ -1,0 +1,10 @@
+.git
+.gitignore
+.idea
+.vscode
+*.md
+Dockerfile
+.dockerignore
+as209131
+AS209131
+*.log

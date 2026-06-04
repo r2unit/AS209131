@@ -86,40 +86,47 @@ h2 {
   word-break: break-all;
 }
 
-/* prefix columns */
-.prefix-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-}
-
-.prefix-cols .block + .block {
-  border-left: none;
-}
-
-@media (max-width: 520px) {
-  .prefix-cols { grid-template-columns: 1fr; }
-  .prefix-cols .block + .block { border-left: 1px solid #ddd; border-top: none; }
-}
-
-.prefix-cols .block {
-  padding: 0.75rem;
+/* prefix tables */
+.prefix-table {
+  width: 100%;
+  border-collapse: collapse;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14px;
   line-height: 1.4;
 }
 
-.prefix-cols .block h3 {
+.prefix-table th {
+  text-align: left;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid #ddd;
+  font-size: 0.8rem;
+  color: #666;
+  font-weight: normal;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.prefix-table td {
+  padding: 0.3rem 0.75rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.prefix-table tr:first-child td {
+  border-top: none;
+}
+
+.rpki-valid   { color: #2a7a2a; }
+.rpki-invalid { color: #b00; }
+.rpki-not-found { color: #666; }
+
+.prefix-family {
   font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 0.8rem;
   font-weight: bold;
   color: #666;
-  margin-bottom: 0.35rem;
+  margin: 0.75rem 0 0.3rem;
 }
 
-.prefix-cols .block ul {
-  list-style: none;
-}
+.prefix-family:first-child { margin-top: 0; }
 
 /* neighbour table */
 .block.neighbour-table {
@@ -236,19 +243,38 @@ footer {
   <section id="prefixes">
     <h2>Announced Prefixes</h2>
     {{if .Prefixes.Data}}
-    <div class="prefix-cols">
-      <div class="block">
-        <h3>IPv4</h3>
-        {{if .Prefixes.Data.IPv4}}
-        <ul>{{range .Prefixes.Data.IPv4}}<li>{{.Prefix}}</li>{{end}}</ul>
-        {{else}}<span>none observed</span>{{end}}
-      </div>
-      <div class="block">
-        <h3>IPv6</h3>
-        {{if .Prefixes.Data.IPv6}}
-        <ul>{{range .Prefixes.Data.IPv6}}<li>{{.Prefix}}</li>{{end}}</ul>
-        {{else}}<span>none observed</span>{{end}}
-      </div>
+    <div class="block">
+      {{if .Prefixes.Data.IPv4}}
+      <p class="prefix-family">IPv4</p>
+      <table class="prefix-table">
+        <thead><tr><th>Prefix</th><th>RPKI</th></tr></thead>
+        <tbody>
+          {{range .Prefixes.Data.IPv4}}
+          <tr>
+            <td>{{.Prefix}}</td>
+            <td class="rpki-{{.RPKIStatus}}">{{.RPKIStatus}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{end}}
+      {{if .Prefixes.Data.IPv6}}
+      <p class="prefix-family">IPv6</p>
+      <table class="prefix-table">
+        <thead><tr><th>Prefix</th><th>RPKI</th></tr></thead>
+        <tbody>
+          {{range .Prefixes.Data.IPv6}}
+          <tr>
+            <td>{{.Prefix}}</td>
+            <td class="rpki-{{.RPKIStatus}}">{{.RPKIStatus}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{end}}
+      {{if and (not .Prefixes.Data.IPv4) (not .Prefixes.Data.IPv6)}}
+      <p style="padding:0.75rem;color:#666">none observed</p>
+      {{end}}
     </div>
     <p class="source">Source: RIPEstat</p>
     {{else}}
@@ -286,6 +312,48 @@ footer {
     <p class="source">Source: RIPEstat</p>
     {{else}}
     <p class="unavailable">Neighbour data unavailable.</p>
+    {{end}}
+  </section>
+
+  <section id="dns">
+    <h2>DNS</h2>
+    {{if .DNS}}
+    {{if .DNS.Records}}
+    <div class="block">
+      <table>
+        <thead><tr><th style="width:60px">Type</th><th>Value</th></tr></thead>
+        <tbody>
+          {{range .DNS.Records}}
+          <tr><td>{{.Type}}</td><td>{{.Value}}</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    <p class="source">{{.DNS.Domain}}</p>
+    {{else}}
+    <p class="unavailable">No DNS records found for {{.DNS.Domain}}.</p>
+    {{end}}
+
+    {{if .DNS.Reverse}}
+    <h2 style="margin-top:1rem">Reverse DNS</h2>
+    <div class="block neighbour-table">
+      <table>
+        <thead><tr><th>Prefix</th><th>Zone</th><th>Nameservers</th></tr></thead>
+        <tbody>
+          {{range .DNS.Reverse}}
+          <tr>
+            <td>{{.Prefix}}</td>
+            <td>{{.Zone}}</td>
+            <td>{{if .NS}}{{range $i, $ns := .NS}}{{if $i}}, {{end}}{{$ns}}{{end}}{{else}}<span style="color:#666">not delegated</span>{{end}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Source: DNS</p>
+    {{end}}
+    {{else}}
+    <p class="unavailable">DNS data unavailable.</p>
     {{end}}
   </section>
 
