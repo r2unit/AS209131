@@ -1,10 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -14,13 +16,12 @@ import (
 	"github.com/r2unit/AS209131/pkg/ripestat"
 )
 
-const (
-	asn       = "AS209131"
-	userAgent = "AS209131.net info page / noc@as209131.net"
-	tmplPath  = "templates/index.html"
-)
+const tmplPath = "templates/index.html"
 
 func main() {
+	asn := asnFromEnv()
+	userAgent := fmt.Sprintf("%s info page / noc@as209131.net", asn)
+
 	c := cache.New(cacheTTL())
 	ripe := ripestat.New(asn, c, userAgent)
 
@@ -30,10 +31,24 @@ func main() {
 	r.Handle("/", home).Methods(http.MethodGet)
 
 	addr := listenAddr()
-	log.Printf("listening on %s (cache TTL: %s)", addr, cacheTTL())
+	log.Printf("listening on %s for %s (cache TTL: %s)", addr, asn, cacheTTL())
 	if err := http.ListenAndServe(addr, r); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
+}
+
+// asnFromEnv reads ASN from the environment, normalises the value to uppercase
+// with the "AS" prefix, and defaults to AS209131 if unset.
+func asnFromEnv() string {
+	s := strings.TrimSpace(os.Getenv("ASN"))
+	if s == "" {
+		return "AS209131"
+	}
+	s = strings.ToUpper(s)
+	if !strings.HasPrefix(s, "AS") {
+		s = "AS" + s
+	}
+	return s
 }
 
 // cacheTTL reads CACHE_TTL from the environment as seconds.

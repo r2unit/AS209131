@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AS209131 — Lorenzo Karel / Nerdpitch</title>
+<title>{{if .Overview.Data}}{{.Overview.Data.ASN}} — {{.Overview.Data.Holder}}{{else}}ASN Info{{end}}</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -198,8 +198,8 @@ footer {
 <body>
 
 <header>
-  <h1>AS209131</h1>
-  <p>Lorenzo Karel trading as Nerdpitch</p>
+  <h1>{{if .Overview.Data}}{{.Overview.Data.ASN}}{{else}}ASN Info{{end}}</h1>
+  <p>{{if .Overview.Data}}{{.Overview.Data.Holder}}{{end}}</p>
 </header>
 
 <main>

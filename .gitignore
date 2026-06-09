@@ -1,9 +1,9 @@
 # internal docs
 BRAND.md
 
-# build output
-AS209131
-as209131
+# build output — match only root-level binaries, not the cmd/ subdirectory
+/AS209131
+/as209131
 *.exe
 
 # env / secrets
