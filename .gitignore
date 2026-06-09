@@ -4,6 +4,7 @@ BRAND.md
 # build output — match only root-level binaries, not the cmd/ subdirectory
 /AS209131
 /as209131
+/ascard
 *.exe
 
 # env / secrets

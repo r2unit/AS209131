@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/r2unit/AS209131/pkg/cache"
-	"github.com/r2unit/AS209131/pkg/models"
+	"github.com/r2unit/ascard/pkg/cache"
+	"github.com/r2unit/ascard/pkg/models"
 )
 
 const baseURL = "https://stat.ripe.net/data"

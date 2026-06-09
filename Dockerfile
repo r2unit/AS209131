@@ -9,8 +9,8 @@ COPY . .
 
 RUN CGO_ENABLED=0 GOOS=linux go build \
     -ldflags="-s -w" \
-    -o /out/as209131 \
-    ./cmd/as209131
+    -o /out/ascard \
+    ./cmd/ascard
 
 FROM alpine:3.20
 
@@ -19,7 +19,7 @@ RUN apk add --no-cache ca-certificates tzdata \
 
 WORKDIR /app
 
-COPY --from=builder /out/as209131 /app/as209131
+COPY --from=builder /out/ascard /app/ascard
 COPY --from=builder /src/templates /app/templates
 
 USER app
@@ -27,4 +27,4 @@ USER app
 ENV PORT=8080
 EXPOSE 8080
 
-ENTRYPOINT ["/app/as209131"]
+ENTRYPOINT ["/app/ascard"]

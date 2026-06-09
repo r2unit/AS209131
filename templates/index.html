@@ -375,7 +375,7 @@ footer {
 </main>
 
 <footer>
-  {{if .Overview.Data.NOC}}<a href="mailto:{{.Overview.Data.NOC}}">{{.Overview.Data.NOC}}</a>{{end}} &mdash; page rendered {{.Now.Format "2006-01-02 15:04 UTC"}}
+  {{if .Overview.Data.NOC}}<a href="mailto:{{.Overview.Data.NOC}}">{{.Overview.Data.NOC}}</a> &mdash; {{end}}<a href="https://github.com/r2unit/ascard" rel="noopener">github.com/r2unit/ascard</a> &mdash; page rendered {{.Now.Format "2006-01-02 15:04 UTC"}}
 </footer>
 
 </body>

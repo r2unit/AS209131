@@ -1,5 +1,5 @@
 services:
-  as209131:
+  ascard:
     build: .
     ports:
       - "8080:8080"

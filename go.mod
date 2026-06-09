@@ -1,4 +1,4 @@
-module github.com/r2unit/AS209131
+module github.com/r2unit/ascard
 
 go 1.26.3
 

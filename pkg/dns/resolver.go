@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/r2unit/AS209131/pkg/models"
+	"github.com/r2unit/ascard/pkg/models"
 )
 
 const timeout = 5 * time.Second

@@ -11,9 +11,9 @@ import (
 
 	"github.com/gorilla/mux"
 
-	"github.com/r2unit/AS209131/pkg/cache"
-	"github.com/r2unit/AS209131/pkg/handlers"
-	"github.com/r2unit/AS209131/pkg/ripestat"
+	"github.com/r2unit/ascard/pkg/cache"
+	"github.com/r2unit/ascard/pkg/handlers"
+	"github.com/r2unit/ascard/pkg/ripestat"
 )
 
 const tmplPath = "templates/index.html"
