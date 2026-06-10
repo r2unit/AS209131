@@ -29,4 +29,4 @@ or with compose:
 docker compose up --build
 ```
 
-The page is served on [http://localhost:8080]([http://localhost:8080](https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL8dZXjD8meS_WZzEKSReIBPLzKaW3HboH&index=1)).
+The page is served on [http://localhost:8080](https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL8dZXjD8meS_WZzEKSReIBPLzKaW3HboH&index=1)
